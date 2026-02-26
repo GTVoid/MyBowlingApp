@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Career Stats</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 20px;
+            background: #f4f7f6;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .stat-item h3 {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .stat-item p {
+            margin: 5px 0 0;
+            font-size: 1.4rem;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            background: white;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+        }
+
+        th {
+            background: #34495e;
+            color: white;
+        }
+
+        th:last-child, td:last-child {
+            width: 80px;
+            text-align: center;
+        }
+
+        /* Conversion rate bar */
+        .pct-bar-wrap {
+            background: #ecf0f1;
+            border-radius: 4px;
+            height: 14px;
+            width: 100%;
+            min-width: 80px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .pct-bar {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .pct-high  { background: #2ecc71; }
+        .pct-mid   { background: #f39c12; }
+        .pct-low   { background: #e74c3c; }
+
+        .pct-label {
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .attempts-label {
+            font-size: 0.78rem;
+            color: #7f8c8d;
+        }
+
+        .back-link {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 5px;
+            text-decoration: none;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            opacity: 0.8;
+            font-size: 0.8rem;
+        }
+
+        .reset-btn:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .box { padding: 15px; }
+            th, td { padding: 8px; font-size: 0.85rem; }
+            .stat-item p { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ username }}'s Statistics</h1>
+
+        <p style="margin-top: -15px;">
+            <a href="/logout" style="color: #e74c3c; font-size: 0.9rem; text-decoration: none;">(Not {{ username }}? Log out)</a>
+        </p>
+
+        <!-- Summary -->
+        <div class="box" style="display:flex; justify-content:space-around;">
+            <div class="stat-item"><h3>High</h3><p>{{ high or 0 }}</p></div>
+            <div class="stat-item"><h3>Average</h3><p>{{ avg or 0 }}</p></div>
+            <div class="stat-item"><h3>Games</h3><p>{{ count or 0 }}</p></div>
+        </div>
+
+        <!-- Spare Conversion Rates -->
+        <div class="box">
+            <h2>Spare Conversion Rates</h2>
+            <p style="font-size: 0.8rem; color: #7f8c8d;">How often you pick up each leave</p>
+            {% if spare_probs %}
+            <table>
+                <tr>
+                    <th>Pin Leave</th>
+                    <th>Conversion Rate</th>
+                    <th>Attempts</th>
+                </tr>
+                {% for pattern, s in spare_probs.items() | sort(attribute='1.pct', reverse=True) %}
+                <tr>
+                    <td>{{ pattern.replace('[','').replace(']','') }}</td>
+                    <td>
+                        <span class="pct-label">{{ s.pct }}%</span>
+                        <div class="pct-bar-wrap">
+                            <div class="pct-bar {% if s.pct >= 75 %}pct-high{% elif s.pct >= 40 %}pct-mid{% else %}pct-low{% endif %}"
+                                 style="width: {{ s.pct }}%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="pct-label">{{ s.conversions }}/{{ s.attempts }}</span>
+                        <br>
+                        <span class="attempts-label">made/left</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p style="color: #7f8c8d;">No spare data yet — play some games!</p>
+            {% endif %}
+        </div>
+
+        <!-- Common Leaves (frequency) -->
+        <div class="box">
+            <h2>Common Leaves</h2>
+            <p style="font-size: 0.8rem; color: #7f8c8d;">(Pins left standing after the first ball)</p>
+            <table>
+                <tr>
+                    <th>Pin Pattern</th>
+                    <th>Times Left</th>
+                </tr>
+                {% for pattern, count in spare_stats.items() %}
+                <tr>
+                    <td>{{ pattern.replace('[','').replace(']','') }}</td>
+                    <td><strong>{{ count }}</strong></td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- Game History -->
+        <div class="box">
+            <h2>Game History</h2>
+            <table>
+                <tr><th>Date</th><th>Score</th></tr>
+                {% for date, score, rolls, leaves in history %}
+                <tr><td>{{ date }}</td><td><strong>{{ score }}</strong></td></tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <a href="/" class="back-link">Back to Game</a>
+        <br><br>
+        <button class="reset-btn" onclick="reset()">Clear All Data</button>
+    </div>
+
+    <script>
+        function reset() {
+            if (confirm("This will permanently delete your entire history. Are you sure?")) {
+                fetch('/reset_stats', { method: 'POST' }).then(() => window.location.reload());
+            }
+        }
+    </script>
+</body>
+</html>
