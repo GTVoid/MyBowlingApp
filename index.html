@@ -2,329 +2,481 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Bowling Tracker</title>
     <style>
+        * { box-sizing: border-box; }
+
         body {
-            font-family: sans-serif;
-            text-align: center;
-            background: #ecf0f1;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #1a1f2e;
+            color: #f0f0f0;
             margin: 0;
-            padding: 20px;
+            padding: 0;
+            min-height: 100vh;
         }
 
-        @media (max-width: 600px) {
-            .pin {
-                width: 65px !important;
-                height: 65px !important;
-                font-size: 1.2rem;
-            }
+        /* TOP BAR */
+        .top-bar {
+            background: #242938;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #2e3450;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
 
-            #scoreboard {
-                width: 95% !important;
-                font-size: 0.8rem;
-            }
+        .top-bar h1 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #f0f0f0;
+        }
 
-            button {
-                width: 90%;
-                margin-bottom: 10px;
-            }
+        .score-pill {
+            background: #f1c40f;
+            color: #1a1f2e;
+            font-size: 1.2rem;
+            font-weight: 800;
+            padding: 6px 18px;
+            border-radius: 20px;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stats-link {
+            color: #7f8aff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 6px 14px;
+            border: 1.5px solid #7f8aff;
+            border-radius: 20px;
+        }
+
+        /* FRAME / BALL STATUS */
+        .status-bar {
+            background: #2e3450;
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            padding: 10px 20px;
+        }
+
+        .status-item { text-align: center; }
+        .status-item .label {
+            font-size: 0.68rem;
+            color: #8890aa;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .status-item .value {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #f0f0f0;
+            line-height: 1.2;
+        }
+
+        /* SPARE BANNER */
+        #spare-prob-banner {
+            display: none;
+            margin: 10px 16px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: #2980b9;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        #spare-prob-banner.no-data { background: #4a5270; }
+
+        /* SCOREBOARD */
+        .scoreboard-wrap {
+            overflow-x: auto;
+            padding: 12px 16px 0;
+            -webkit-overflow-scrolling: touch;
         }
 
         #scoreboard {
-            width: 80%;
-            margin: 20px auto;
+            width: 100%;
+            min-width: 340px;
             border-collapse: collapse;
-            background: white;
-            text-align: center;
-        }
-
-        #scoreboard th, #scoreboard td {
-            border: 2px solid #34495e;
-            padding: 10px;
-            width: 10%;
+            background: #242938;
+            border-radius: 10px;
+            overflow: hidden;
+            font-size: 0.85rem;
         }
 
         #scoreboard th {
-            background: #2c3e50;
-            color: white;
+            background: #2e3450;
+            color: #8890aa;
+            padding: 8px 4px;
+            font-weight: 700;
+            font-size: 0.72rem;
         }
 
-        .status-container {
-            background: #34495e;
-            color: white;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            display: inline-block;
+        #scoreboard td {
+            border: 1px solid #2e3450;
+            padding: 10px 4px;
+            text-align: center;
+            font-weight: 700;
+            color: #f1c40f;
+            width: 10%;
         }
 
-        /* Spare probability banner */
-        #spare-prob-banner {
-            display: none;
-            background: #2980b9;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            margin: 10px auto;
-            max-width: 400px;
-            font-size: 1rem;
-        }
-
-        #spare-prob-banner.no-data {
-            background: #7f8c8d;
-        }
-
+        /* PIN GRID */
         .pin-grid {
             display: flex;
             flex-direction: column-reverse;
             align-items: center;
-            gap: 10px;
-            margin: 20px;
+            gap: 12px;
+            padding: 20px 0 8px;
         }
 
-        .row {
-            display: flex;
-            gap: 10px;
-        }
+        .pin-row { display: flex; gap: 12px; }
 
         .pin {
-            width: 50px;
-            height: 50px;
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
-            background: white;
-            border: 3px solid #7f8c8d;
+            background: #f0f0f0;
+            border: 3px solid #c8d0e0;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #1a1f2e;
+            transition: all 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            touch-action: manipulation;
         }
+
+        .pin:active { transform: scale(0.9); }
 
         .pin.knocked-down {
-            background: #95a5a6;
+            background: #3a4060;
+            border-color: #2e3450;
             color: transparent;
-            border-color: #7f8c8d;
         }
 
-        .pin[style*="visibility: hidden"] {
-            opacity: 0;
-            transform: scale(0.5);
-        }
-
-        .previously-knocked {
+        .pin.previously-knocked {
             pointer-events: none;
+            opacity: 0.15;
         }
 
+        /* CONTROL BUTTONS */
         .controls {
-            margin-top: 30px;
-            position: relative;
-            z-index: 10;
+            padding: 14px 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
         }
 
-        button {
-            padding: 15px 30px;
+        .btn {
+            padding: 18px;
             font-size: 1rem;
-            cursor: pointer;
-            border-radius: 8px;
+            font-weight: 700;
             border: none;
-            transition: opacity 0.2s;
-            margin-top: 30px;
-            position: relative;
-            z-index: 10;
+            border-radius: 12px;
+            cursor: pointer;
+            letter-spacing: 0.02em;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            transition: transform 0.1s, opacity 0.1s;
+        }
+        .btn:active { transform: scale(0.95); opacity: 0.8; }
+
+        .strike-btn { background: #f1c40f; color: #1a1f2e; }
+        .gutter-btn { background: #e74c3c; color: white; }
+        .submit-btn {
+            grid-column: 1 / -1;
+            background: #2ecc71;
+            color: white;
+            font-size: 1.1rem;
+            padding: 20px;
+        }
+        .reset-btn {
+            grid-column: 1 / -1;
+            background: #2e3450;
+            color: #8890aa;
+            font-size: 0.82rem;
+            padding: 12px;
         }
 
-        button:active {
-            opacity: 0.7;
+        /* QUICK SCORE */
+        .quick-score-section {
+            margin: 4px 16px 30px;
+            background: #242938;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #2e3450;
         }
 
-        .strike-btn { background: #f1c40f; color: black; }
-        .gutter-btn { background: #e74c3c; color: white; margin: 0 10px; }
-        .submit-btn { background: #2ecc71; color: white; }
-        .reset-btn { background: #95a5a6; color: white; font-size: 0.8rem; padding: 10px; margin-top: 20px; }
-
-        .nav-links {
-            margin-top: 40px;
+        .quick-score-header {
+            background: #2e3450;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .nav-links a {
-            text-decoration: none;
-            font-weight: bold;
-            color: #3498db;
+        .quick-score-header h3 {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #f0f0f0;
         }
+
+        .quick-score-body {
+            padding: 16px 18px;
+        }
+
+        .quick-score-body p {
+            margin: 0 0 12px;
+            font-size: 0.82rem;
+            color: #8890aa;
+            line-height: 1.4;
+        }
+
+        #qs-category {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            border: 2px solid #2e3450;
+            border-radius: 10px;
+            background: #1a1f2e;
+            color: #f0f0f0;
+            margin-bottom: 10px;
+            outline: none;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238890aa' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+        }
+
+        #qs-category option { background: #1a1f2e; }
+        #qs-category.cat-league     { border-color: #3498db; color: #5dade2; }
+        #qs-category.cat-practice   { border-color: #27ae60; color: #58d68d; }
+        #qs-category.cat-tournament { border-color: #9b59b6; color: #bb8fce; }
+
+        .quick-row { display: flex; gap: 10px; }
+
+        #qs-score {
+            flex: 1;
+            padding: 14px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-align: center;
+            border: 2px solid #2e3450;
+            border-radius: 10px;
+            background: #1a1f2e;
+            color: #f1c40f;
+            outline: none;
+            -moz-appearance: textfield;
+        }
+        #qs-score::-webkit-inner-spin-button,
+        #qs-score::-webkit-outer-spin-button { -webkit-appearance: none; }
+        #qs-score:focus { border-color: #7f8aff; }
+
+        .quick-save-btn {
+            padding: 14px 22px;
+            font-size: 1rem;
+            font-weight: 700;
+            background: #7f8aff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            transition: opacity 0.15s;
+        }
+        .quick-save-btn:active { opacity: 0.75; }
+
+        #quick-score-msg {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            min-height: 1.2em;
+        }
+        #quick-score-msg.success { color: #2ecc71; }
+        #quick-score-msg.error   { color: #e74c3c; }
     </style>
 </head>
 <body>
 
-    <h1>Score: <span id="live-score">0</span></h1>
-
-    <div class="status-container">
-        <h2 style="margin: 0;">Frame: <span id="current-frame">1</span></h2>
-        <p style="margin: 0; opacity: 0.8;">Ball: <span id="current-ball">1</span></p>
+    <div class="top-bar">
+        <h1>🎳 Bowling Tracker</h1>
+        <div class="top-bar-right">
+            <div class="score-pill" id="live-score">0</div>
+            <a href="/stats" class="stats-link">Stats</a>
+        </div>
     </div>
 
-    <!-- Spare probability banner (shown after ball 1 leave) -->
+    <div class="status-bar">
+        <div class="status-item">
+            <div class="label">Frame</div>
+            <div class="value" id="current-frame">1</div>
+        </div>
+        <div class="status-item">
+            <div class="label">Ball</div>
+            <div class="value" id="current-ball">1</div>
+        </div>
+    </div>
+
     <div id="spare-prob-banner"></div>
 
-    <table id="scoreboard">
-        <thead>
-            <tr>
-                <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
-                <th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr id="frame-scores">
-                <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
-                <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
-            </tr>
-        </tbody>
-    </table>
+    <div class="scoreboard-wrap">
+        <table id="scoreboard">
+            <thead>
+                <tr>
+                    <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                    <th>6</th><th>7</th><th>8</th><th>9</th><th>10</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr id="frame-scores">
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                    <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 
     <div class="pin-grid">
-        <div class="row">
+        <div class="pin-row">
             <div class="pin" data-pin="7">7</div>
             <div class="pin" data-pin="8">8</div>
             <div class="pin" data-pin="9">9</div>
             <div class="pin" data-pin="10">10</div>
         </div>
-        <div class="row">
+        <div class="pin-row">
             <div class="pin" data-pin="4">4</div>
             <div class="pin" data-pin="5">5</div>
             <div class="pin" data-pin="6">6</div>
         </div>
-        <div class="row">
+        <div class="pin-row">
             <div class="pin" data-pin="2">2</div>
             <div class="pin" data-pin="3">3</div>
         </div>
-        <div class="row">
+        <div class="pin-row">
             <div class="pin" data-pin="1">1</div>
         </div>
     </div>
 
     <div class="controls">
-        <button class="strike-btn" onclick="strikeAll()">STRIKE</button>
-        <button class="gutter-btn" onclick="gutterBall()">GUTTER</button>
-        <button class="submit-btn" onclick="submitRoll()">Submit Roll</button>
-        <br>
-        <button class="reset-btn" onclick="window.location.reload()">Reset Game</button>
+        <button class="btn strike-btn" onclick="strikeAll()">⚡ STRIKE</button>
+        <button class="btn gutter-btn" onclick="gutterBall()">🚫 GUTTER</button>
+        <button class="btn submit-btn" onclick="submitRoll()">Submit Roll</button>
+        <button class="btn reset-btn" onclick="window.location.reload()">Reset Game</button>
     </div>
 
-    <div class="nav-links">
-        <a href="/stats">View Career Stats</a>
+    <div class="quick-score-section">
+        <div class="quick-score-header">
+            <span>📋</span>
+            <h3>Quick Score Entry</h3>
+        </div>
+        <div class="quick-score-body">
+            <p>Log a final score without going frame by frame.</p>
+            <select id="qs-category" class="cat-league" onchange="updateCatStyle(this)">
+                <option value="league">🏆 League</option>
+                <option value="practice">🎳 Practice</option>
+                <option value="tournament">🥇 Tournament</option>
+            </select>
+            <div class="quick-row">
+                <input type="number" id="qs-score" min="0" max="300" placeholder="0–300" inputmode="numeric" />
+                <button class="quick-save-btn" onclick="saveQuickScore()">Save</button>
+            </div>
+            <div id="quick-score-msg"></div>
+        </div>
     </div>
 
     <script>
-        // Restore game state when returning mid-game (e.g. after viewing stats)
         function restoreGameState() {
-            fetch('/game_state')
-                .then(res => res.json())
-                .then(data => {
-                    if (data.error) return;
-
-                    document.getElementById('current-frame').innerText = data.frame;
-                    document.getElementById('current-ball').innerText = data.ball;
-
-                    if (data.frame_scores) {
-                        const completedScores = data.frame_scores.filter(s => s !== null);
-                        const displayTotal = completedScores.length > 0 ? completedScores[completedScores.length - 1] : 0;
-                        document.getElementById('live-score').innerText = displayTotal;
-
-                        const frameCells = document.getElementById('frame-scores').cells;
-                        data.frame_scores.forEach((score, index) => {
-                            frameCells[index].innerText = (score !== null) ? score : '-';
-                        });
-                    }
-                });
+            fetch('/game_state').then(r => r.json()).then(data => {
+                if (data.error) return;
+                document.getElementById('current-frame').innerText = data.frame;
+                document.getElementById('current-ball').innerText = data.ball;
+                if (data.frame_scores) {
+                    const done = data.frame_scores.filter(s => s !== null);
+                    document.getElementById('live-score').innerText = done.length ? done[done.length-1] : 0;
+                    const cells = document.getElementById('frame-scores').cells;
+                    data.frame_scores.forEach((s,i) => { cells[i].innerText = s !== null ? s : '-'; });
+                }
+            });
         }
-
         restoreGameState();
 
         document.querySelectorAll('.pin').forEach(pin => {
             pin.addEventListener('click', () => {
-                if (!pin.classList.contains('previously-knocked')) {
+                if (!pin.classList.contains('previously-knocked'))
                     pin.classList.toggle('knocked-down');
-                }
             });
         });
 
         function strikeAll() {
-            document.querySelectorAll('.pin:not(.previously-knocked)').forEach(p => {
-                p.classList.add('knocked-down');
-            });
+            document.querySelectorAll('.pin:not(.previously-knocked)').forEach(p => p.classList.add('knocked-down'));
             submitRoll();
         }
 
         function gutterBall() {
-            document.querySelectorAll('.pin:not(.previously-knocked)').forEach(p => {
-                p.classList.remove('knocked-down');
-            });
+            document.querySelectorAll('.pin:not(.previously-knocked)').forEach(p => p.classList.remove('knocked-down'));
             submitRoll();
         }
 
         function showSpareProbability(spare_prob) {
             const banner = document.getElementById('spare-prob-banner');
-
-            if (!spare_prob) {
-                // Strike or no leave — hide the banner
-                banner.style.display = 'none';
-                return;
-            }
-
+            if (!spare_prob) { banner.style.display = 'none'; return; }
             banner.style.display = 'block';
-
             if (spare_prob.pct === null) {
-                // Never faced this leave before
                 banner.className = 'no-data';
                 banner.innerHTML = `🎳 New leave! No historical data yet.`;
             } else {
-                // Show conversion rate
                 const pct = spare_prob.pct;
                 const emoji = pct >= 75 ? '🟢' : pct >= 40 ? '🟡' : '🔴';
                 banner.className = '';
-                banner.innerHTML = `${emoji} You convert this spare <strong>${pct}%</strong> of the time
-                    <span style="opacity:0.8; font-size:0.85rem;">(${spare_prob.conversions}/${spare_prob.attempts})</span>`;
+                banner.innerHTML = `${emoji} You convert this spare <strong>${pct}%</strong> of the time <span style="opacity:0.75;font-size:0.82rem;">(${spare_prob.conversions}/${spare_prob.attempts})</span>`;
             }
         }
 
         function submitRoll() {
             const standing = [];
-            document.querySelectorAll('.pin:not(.knocked-down)').forEach(p => {
-                standing.push(parseInt(p.getAttribute('data-pin')));
-            });
-
+            document.querySelectorAll('.pin:not(.knocked-down)').forEach(p => standing.push(parseInt(p.getAttribute('data-pin'))));
             fetch('/calculate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ standing_pins: standing })
             })
-            .then(res => res.json())
+            .then(r => r.json())
             .then(data => {
                 document.getElementById('current-frame').innerText = data.frame;
                 document.getElementById('current-ball').innerText = data.ball;
-
                 if (data.frame_scores) {
-                    const completedScores = data.frame_scores.filter(s => s !== null);
-                    const displayTotal = completedScores.length > 0 ? completedScores[completedScores.length - 1] : 0;
-                    document.getElementById('live-score').innerText = displayTotal;
-
-                    const frameCells = document.getElementById('frame-scores').cells;
-                    data.frame_scores.forEach((score, index) => {
-                        frameCells[index].innerText = (score !== null) ? score : '-';
-                    });
+                    const done = data.frame_scores.filter(s => s !== null);
+                    document.getElementById('live-score').innerText = done.length ? done[done.length-1] : 0;
+                    const cells = document.getElementById('frame-scores').cells;
+                    data.frame_scores.forEach((s,i) => { cells[i].innerText = s !== null ? s : '-'; });
                 }
-
-                // Show spare probability after ball 1 leave
                 showSpareProbability(data.spare_prob);
-
                 if (data.game_over) {
                     alert("Game Over! Final Score: " + data.total_score);
                     window.location.href = "/stats";
                     return;
                 }
-
-                // Pin reset logic — also hide banner on new frame
                 if (data.ball === 1 || (data.frame === 10 && data.pins_hit === 10)) {
                     document.getElementById('spare-prob-banner').style.display = 'none';
                     document.querySelectorAll('.pin').forEach(p => {
@@ -338,11 +490,42 @@
                     });
                 }
             })
-            .catch(err => {
-                console.error("Error:", err);
-                alert("Server connection failed.");
-            });
+            .catch(err => { console.error(err); alert("Server connection failed."); });
         }
+
+        function updateCatStyle(sel) { sel.className = 'cat-' + sel.value; }
+
+        function saveQuickScore() {
+            const scoreInput = document.getElementById('qs-score');
+            const category = document.getElementById('qs-category').value;
+            const msg = document.getElementById('quick-score-msg');
+            const score = parseInt(scoreInput.value);
+            if (isNaN(score) || score < 0 || score > 300) {
+                msg.textContent = 'Please enter a valid score (0–300).';
+                msg.className = 'error'; return;
+            }
+            fetch('/quick_score', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ score, category })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) { msg.textContent = data.error; msg.className = 'error'; }
+                else {
+                    const label = category.charAt(0).toUpperCase() + category.slice(1);
+                    msg.textContent = `✓ ${label} score of ${score} saved!`;
+                    msg.className = 'success';
+                    scoreInput.value = '';
+                    setTimeout(() => { msg.textContent = ''; }, 3000);
+                }
+            })
+            .catch(() => { msg.textContent = 'Failed to save. Try again.'; msg.className = 'error'; });
+        }
+
+        document.getElementById('qs-score').addEventListener('keydown', e => {
+            if (e.key === 'Enter') saveQuickScore();
+        });
     </script>
 </body>
 </html>

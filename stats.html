@@ -1,218 +1,460 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Career Stats</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Stats – {{ username }}</title>
     <style>
+        * { box-sizing: border-box; }
+
         body {
-            font-family: sans-serif;
-            text-align: center;
-            padding: 20px;
-            background: #f4f7f6;
-            color: #2c3e50;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: auto;
-        }
-
-        .box {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-            overflow-x: auto;
-        }
-
-        .stat-item h3 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #1a1f2e;
+            color: #f0f0f0;
             margin: 0;
-            font-size: 0.9rem;
-            color: #7f8c8d;
+            padding: 0 0 40px;
         }
 
-        .stat-item p {
-            margin: 5px 0 0;
-            font-size: 1.4rem;
-            font-weight: bold;
+        /* TOP BAR */
+        .top-bar {
+            background: #242938;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #2e3450;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-bar h1 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            color: #7f8aff;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 6px 14px;
+            border: 1.5px solid #7f8aff;
+            border-radius: 20px;
+        }
+
+        .logout-link {
+            color: #e74c3c;
+            font-size: 0.75rem;
+            text-decoration: none;
+            opacity: 0.8;
+        }
+
+        /* SECTION WRAPPER */
+        .section {
+            margin: 14px 16px 0;
+            background: #242938;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid #2e3450;
+        }
+
+        .section-header {
+            background: #2e3450;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #f0f0f0;
+            letter-spacing: 0.02em;
+        }
+
+        .section-body {
+            padding: 16px 18px;
+        }
+
+        .sub-label {
+            font-size: 0.75rem;
+            color: #8890aa;
+            margin: 0 0 14px;
+        }
+
+        /* STAT CARDS ROW */
+        .stat-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: #1a1f2e;
+            border-radius: 10px;
+            padding: 12px 10px;
+            text-align: center;
+            border: 1px solid #2e3450;
+        }
+
+        .stat-card .s-label {
+            font-size: 0.68rem;
+            color: #8890aa;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+        }
+
+        .stat-card .s-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #f1c40f;
+            line-height: 1.2;
+            margin-top: 2px;
+        }
+
+        /* CATEGORY CARDS */
+        .cat-grid {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .cat-card {
+            flex: 1;
+            min-width: 120px;
+            border-radius: 10px;
+            padding: 12px 14px;
+            border-left: 4px solid;
+        }
+
+        .cat-card.league     { background: #1a2a3a; border-color: #3498db; }
+        .cat-card.practice   { background: #1a2e22; border-color: #27ae60; }
+        .cat-card.tournament { background: #251a30; border-color: #9b59b6; }
+
+        .cat-card h4 {
+            margin: 0 0 8px;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #8890aa;
+        }
+
+        .cat-stat-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin: 3px 0;
+            color: #c0c8d8;
+        }
+
+        .cat-stat-row span:last-child {
+            font-weight: 700;
+            color: #f0f0f0;
+        }
+
+        /* TABLES */
+        .table-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
-            background: white;
-        }
-
-        th, td {
-            border: 1px solid #ddd;
-            padding: 12px;
+            font-size: 0.88rem;
         }
 
         th {
-            background: #34495e;
-            color: white;
+            background: #2e3450;
+            color: #8890aa;
+            padding: 10px 12px;
+            font-weight: 700;
+            font-size: 0.75rem;
+            text-align: left;
+            letter-spacing: 0.04em;
         }
 
-        th:last-child, td:last-child {
-            width: 80px;
-            text-align: center;
+        td {
+            border-bottom: 1px solid #2e3450;
+            padding: 12px;
+            color: #d0d8e8;
+            text-align: left;
         }
 
-        /* Conversion rate bar */
+        td strong { color: #f1c40f; }
+
+        tr:last-child td { border-bottom: none; }
+
+        /* PROGRESS BAR */
         .pct-bar-wrap {
-            background: #ecf0f1;
+            background: #2e3450;
             border-radius: 4px;
-            height: 14px;
+            height: 8px;
             width: 100%;
-            min-width: 80px;
             overflow: hidden;
-            margin-top: 4px;
+            margin-top: 5px;
         }
 
         .pct-bar {
             height: 100%;
             border-radius: 4px;
-            transition: width 0.4s ease;
+            transition: width 0.5s ease;
         }
 
         .pct-high  { background: #2ecc71; }
         .pct-mid   { background: #f39c12; }
         .pct-low   { background: #e74c3c; }
 
-        .pct-label {
-            font-weight: bold;
-            font-size: 1rem;
-        }
+        .pct-label { font-weight: 700; color: #f0f0f0; }
+        .attempts-label { font-size: 0.75rem; color: #8890aa; }
 
-        .attempts-label {
-            font-size: 0.78rem;
-            color: #7f8c8d;
-        }
-
-        .back-link {
+        /* CATEGORY BADGE */
+        .cat-badge {
             display: inline-block;
-            background: #3498db;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+        .cat-badge.league     { background: #1a2a3a; color: #5dade2; border: 1px solid #3498db; }
+        .cat-badge.practice   { background: #1a2e22; color: #58d68d; border: 1px solid #27ae60; }
+        .cat-badge.tournament { background: #251a30; color: #bb8fce; border: 1px solid #9b59b6; }
+
+        /* DELETE BUTTON */
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px 8px;
+            opacity: 0.5;
+            transition: opacity 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .delete-btn:active { opacity: 1; }
+
+        /* EMPTY STATE */
+        .empty {
+            color: #4a5270;
+            font-size: 0.88rem;
+            padding: 10px 0 4px;
+        }
+
+        /* BOTTOM ACTIONS */
+        .bottom-actions {
+            margin: 20px 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .back-link-btn {
+            display: block;
+            background: #7f8aff;
             color: white;
-            padding: 12px 25px;
-            border-radius: 5px;
+            padding: 18px;
+            border-radius: 12px;
             text-decoration: none;
-            margin-top: 20px;
-            font-weight: bold;
+            font-weight: 700;
+            font-size: 1rem;
+            text-align: center;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .reset-btn {
-            background: #e74c3c;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 5px;
+            background: #2e3450;
+            color: #e74c3c;
+            border: 1.5px solid #e74c3c;
+            padding: 14px;
+            border-radius: 12px;
             cursor: pointer;
-            opacity: 0.8;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
         }
-
-        .reset-btn:hover {
-            opacity: 1;
-        }
-
-        @media (max-width: 600px) {
-            body { padding: 10px; }
-            .box { padding: 15px; }
-            th, td { padding: 8px; font-size: 0.85rem; }
-            .stat-item p { font-size: 1.1rem; }
-        }
+        .reset-btn:active { opacity: 0.7; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>{{ username }}'s Statistics</h1>
 
-        <p style="margin-top: -15px;">
-            <a href="/logout" style="color: #e74c3c; font-size: 0.9rem; text-decoration: none;">(Not {{ username }}? Log out)</a>
-        </p>
-
-        <!-- Summary -->
-        <div class="box" style="display:flex; justify-content:space-around;">
-            <div class="stat-item"><h3>High</h3><p>{{ high or 0 }}</p></div>
-            <div class="stat-item"><h3>Average</h3><p>{{ avg or 0 }}</p></div>
-            <div class="stat-item"><h3>Games</h3><p>{{ count or 0 }}</p></div>
+    <!-- Top bar -->
+    <div class="top-bar">
+        <h1>📊 {{ username }}'s Stats</h1>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <a href="/logout" class="logout-link">Log out</a>
+            <a href="/" class="back-btn">← Game</a>
         </div>
+    </div>
 
-        <!-- Spare Conversion Rates -->
-        <div class="box">
-            <h2>Spare Conversion Rates</h2>
-            <p style="font-size: 0.8rem; color: #7f8c8d;">How often you pick up each leave</p>
-            {% if spare_probs %}
-            <table>
-                <tr>
-                    <th>Pin Leave</th>
-                    <th>Conversion Rate</th>
-                    <th>Attempts</th>
-                </tr>
-                {% for pattern, s in spare_probs.items() | sort(attribute='1.pct', reverse=True) %}
-                <tr>
-                    <td>{{ pattern.replace('[','').replace(']','') }}</td>
-                    <td>
-                        <span class="pct-label">{{ s.pct }}%</span>
-                        <div class="pct-bar-wrap">
-                            <div class="pct-bar {% if s.pct >= 75 %}pct-high{% elif s.pct >= 40 %}pct-mid{% else %}pct-low{% endif %}"
-                                 style="width: {{ s.pct }}%"></div>
-                        </div>
-                    </td>
-                    <td>
-                        <span class="pct-label">{{ s.conversions }}/{{ s.attempts }}</span>
-                        <br>
-                        <span class="attempts-label">made/left</span>
-                    </td>
-                </tr>
+    <!-- Detailed Game Summary -->
+    <div class="section">
+        <div class="section-header"><span>🎳</span><h2>Detailed Games</h2></div>
+        <div class="section-body">
+            <p class="sub-label">From frame-by-frame tracking</p>
+            <div class="stat-row">
+                <div class="stat-card"><div class="s-label">High</div><div class="s-value">{{ high or 0 }}</div></div>
+                <div class="stat-card"><div class="s-label">Average</div><div class="s-value">{{ avg or 0 }}</div></div>
+                <div class="stat-card"><div class="s-label">Games</div><div class="s-value">{{ count or 0 }}</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Score History -->
+    <div class="section">
+        <div class="section-header"><span>📋</span><h2>Quick Score History</h2></div>
+        <div class="section-body">
+            <p class="sub-label">Scores logged without frame-by-frame detail</p>
+
+            {% if quick_count > 0 %}
+            <div class="cat-grid">
+                {% for cat in ['league', 'practice', 'tournament'] %}
+                {% set cat_scores = quick_scores | selectattr('category', 'equalto', cat) | list %}
+                {% if cat_scores %}
+                {% set cat_avg = (cat_scores | sum(attribute='score') / cat_scores | length) | round(1) %}
+                {% set cat_high = cat_scores | map(attribute='score') | max %}
+                <div class="cat-card {{ cat }}">
+                    <h4>{{ cat }}</h4>
+                    <div class="cat-stat-row"><span>Avg</span><span>{{ cat_avg }}</span></div>
+                    <div class="cat-stat-row"><span>High</span><span>{{ cat_high }}</span></div>
+                    <div class="cat-stat-row"><span>Games</span><span>{{ cat_scores | length }}</span></div>
+                </div>
+                {% endif %}
                 {% endfor %}
-            </table>
+            </div>
+            <div class="table-wrap">
+                <table id="quick-score-table">
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Score</th>
+                        <th></th>
+                    </tr>
+                    {% for entry in quick_scores %}
+                    <tr id="qs-row-{{ entry.id }}">
+                        <td>{{ entry.date }}</td>
+                        <td><span class="cat-badge {{ entry.category }}">{{ entry.category }}</span></td>
+                        <td><strong>{{ entry.score }}</strong></td>
+                        <td><button class="delete-btn" onclick="deleteQuickScore({{ entry.id }})" title="Delete">✕</button></td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
             {% else %}
-            <p style="color: #7f8c8d;">No spare data yet — play some games!</p>
+            <p class="empty">No quick scores yet — use Quick Score Entry on the home page!</p>
             {% endif %}
         </div>
+    </div>
 
-        <!-- Common Leaves (frequency) -->
-        <div class="box">
-            <h2>Common Leaves</h2>
-            <p style="font-size: 0.8rem; color: #7f8c8d;">(Pins left standing after the first ball)</p>
-            <table>
-                <tr>
-                    <th>Pin Pattern</th>
-                    <th>Times Left</th>
-                </tr>
-                {% for pattern, count in spare_stats.items() %}
-                <tr>
-                    <td>{{ pattern.replace('[','').replace(']','') }}</td>
-                    <td><strong>{{ count }}</strong></td>
-                </tr>
-                {% endfor %}
-            </table>
+    <!-- Spare Conversion Rates -->
+    <div class="section">
+        <div class="section-header"><span>🎯</span><h2>Spare Conversion Rates</h2></div>
+        <div class="section-body">
+            <p class="sub-label">How often you pick up each leave</p>
+            {% if spare_probs %}
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>Leave</th>
+                        <th>Rate</th>
+                        <th>Made/Left</th>
+                    </tr>
+                    {% for pattern, s in spare_probs.items() | sort(attribute='1.pct', reverse=True) %}
+                    <tr>
+                        <td>{{ pattern.replace('[','').replace(']','') }}</td>
+                        <td>
+                            <span class="pct-label">{{ s.pct }}%</span>
+                            <div class="pct-bar-wrap">
+                                <div class="pct-bar {% if s.pct >= 75 %}pct-high{% elif s.pct >= 40 %}pct-mid{% else %}pct-low{% endif %}"
+                                     style="width: {{ s.pct }}%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="pct-label">{{ s.conversions }}/{{ s.attempts }}</span><br>
+                            <span class="attempts-label">made/left</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% else %}
+            <p class="empty">No spare data yet — play some games!</p>
+            {% endif %}
         </div>
+    </div>
 
-        <!-- Game History -->
-        <div class="box">
-            <h2>Game History</h2>
-            <table>
-                <tr><th>Date</th><th>Score</th></tr>
-                {% for date, score, rolls, leaves in history %}
-                <tr><td>{{ date }}</td><td><strong>{{ score }}</strong></td></tr>
-                {% endfor %}
-            </table>
+    <!-- Common Leaves -->
+    <div class="section">
+        <div class="section-header"><span>📌</span><h2>Common Leaves</h2></div>
+        <div class="section-body">
+            <p class="sub-label">Pins left standing after the first ball</p>
+            {% if spare_stats %}
+            <div class="table-wrap">
+                <table>
+                    <tr><th>Pin Pattern</th><th>Times Left</th></tr>
+                    {% for pattern, count in spare_stats.items() %}
+                    <tr>
+                        <td>{{ pattern.replace('[','').replace(']','') }}</td>
+                        <td><strong>{{ count }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% else %}
+            <p class="empty">No leave data yet.</p>
+            {% endif %}
         </div>
+    </div>
 
-        <a href="/" class="back-link">Back to Game</a>
-        <br><br>
-        <button class="reset-btn" onclick="reset()">Clear All Data</button>
+    <!-- Detailed Game History -->
+    <div class="section">
+        <div class="section-header"><span>📅</span><h2>Detailed Game History</h2></div>
+        <div class="section-body">
+            {% if history %}
+            <div class="table-wrap">
+                <table>
+                    <tr><th>Date</th><th>Score</th></tr>
+                    {% for date, score, rolls, leaves in history %}
+                    <tr><td>{{ date }}</td><td><strong>{{ score }}</strong></td></tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% else %}
+            <p class="empty">No detailed games yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Bottom actions -->
+    <div class="bottom-actions">
+        <a href="/" class="back-link-btn">← Back to Game</a>
+        <button class="reset-btn" onclick="resetAll()">🗑 Clear All Data</button>
     </div>
 
     <script>
-        function reset() {
+        function resetAll() {
             if (confirm("This will permanently delete your entire history. Are you sure?")) {
                 fetch('/reset_stats', { method: 'POST' }).then(() => window.location.reload());
             }
+        }
+
+        function deleteQuickScore(id) {
+            if (!confirm("Delete this score?")) return;
+            fetch(`/quick_score/${id}`, { method: 'DELETE' })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'deleted') {
+                        const row = document.getElementById(`qs-row-${id}`);
+                        if (row) row.remove();
+                    }
+                });
         }
     </script>
 </body>

@@ -19,12 +19,19 @@ def init_db():
              final_score INTEGER,
              rolls TEXT,
              leaves TEXT)''')
-        # New table: tracks spare attempts and conversions per leave pattern
+        # Tracks spare attempts and conversions per leave pattern
         cursor.execute('''CREATE TABLE IF NOT EXISTS spare_tracking
             (id INTEGER PRIMARY KEY AUTOINCREMENT,
              username TEXT,
              leave TEXT,
              converted INTEGER)''')
+        # Quick score entry: just a final score with a category
+        cursor.execute('''CREATE TABLE IF NOT EXISTS quick_scores
+            (id INTEGER PRIMARY KEY AUTOINCREMENT,
+             username TEXT,
+             date TEXT,
+             final_score INTEGER,
+             category TEXT)''')
         conn.commit()
 
 init_db()
@@ -224,7 +231,6 @@ def calculate():
         "frame": session.get('current_frame'),
         "ball": session.get('ball_in_frame'),
         "game_over": game_finished,
-        # NEW: spare probability for the leave just created (None if strike/no leave)
         "spare_prob": spare_prob
     })
 
@@ -250,6 +256,7 @@ def reset_stats():
             cursor = conn.cursor()
             cursor.execute("DELETE FROM games WHERE username = ?", (user,))
             cursor.execute("DELETE FROM spare_tracking WHERE username = ?", (user,))
+            cursor.execute("DELETE FROM quick_scores WHERE username = ?", (user,))
             conn.commit()
     return jsonify({"status": "success"})
 
@@ -281,6 +288,85 @@ def login():
     return redirect(url_for('index'))
 
 
+# --- Quick Score Routes ---
+
+@app.route('/quick_score', methods=['POST'])
+def quick_score():
+    """Save a game score without any frame-by-frame detail."""
+    if 'username' not in session:
+        return jsonify({"error": "No user session"}), 403
+
+    data = request.json
+    score = data.get('score')
+    category = data.get('category', 'practice').strip().lower()
+
+    # Validate score
+    if score is None:
+        return jsonify({"error": "Score is required"}), 400
+    try:
+        score = int(score)
+    except (ValueError, TypeError):
+        return jsonify({"error": "Score must be a number"}), 400
+    if not (0 <= score <= 300):
+        return jsonify({"error": "Score must be between 0 and 300"}), 400
+    if category not in ('league', 'practice', 'tournament'):
+        return jsonify({"error": "Invalid category"}), 400
+
+    username = session['username']
+    date_str = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+    with sqlite3.connect(DB_PATH) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "INSERT INTO quick_scores (username, date, final_score, category) VALUES (?, ?, ?, ?)",
+            (username, date_str, score, category)
+        )
+        conn.commit()
+
+    return jsonify({"status": "saved", "score": score, "category": category, "date": date_str})
+
+
+@app.route('/quick_scores', methods=['GET'])
+def get_quick_scores():
+    """Return all quick scores for the current user."""
+    if 'username' not in session:
+        return jsonify({"error": "No user session"}), 403
+
+    username = session['username']
+    with sqlite3.connect(DB_PATH) as conn:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id, date, final_score, category FROM quick_scores WHERE username = ? ORDER BY id DESC",
+            (username,)
+        )
+        rows = cursor.fetchall()
+
+    scores = [
+        {"id": r[0], "date": r[1], "score": r[2], "category": r[3] or "practice"}
+        for r in rows
+    ]
+    return jsonify({"scores": scores})
+
+
+@app.route('/quick_score/<int:score_id>', methods=['DELETE'])
+def delete_quick_score(score_id):
+    """Delete a specific quick score entry."""
+    if 'username' not in session:
+        return jsonify({"error": "No user session"}), 403
+
+    username = session['username']
+    with sqlite3.connect(DB_PATH) as conn:
+        cursor = conn.cursor()
+        # Only delete if it belongs to this user
+        cursor.execute(
+            "DELETE FROM quick_scores WHERE id = ? AND username = ?",
+            (score_id, username)
+        )
+        conn.commit()
+
+    return jsonify({"status": "deleted"})
+
+
 @app.route('/stats')
 def stats():
     if 'username' not in session:
@@ -302,7 +388,14 @@ def stats():
         )
         rows = cursor.fetchall()
 
-    # Spare probabilities from the new tracking table
+        # Fetch quick scores for the stats page
+        cursor.execute(
+            "SELECT id, date, final_score, category FROM quick_scores WHERE username = ? ORDER BY id DESC",
+            (user,)
+        )
+        quick_rows = cursor.fetchall()
+
+    # Spare probabilities from the tracking table
     spare_probs = GetSpareProbabilities(user)
 
     # Legacy spare_stats (frequency count) kept for backwards compatibility
@@ -313,6 +406,10 @@ def stats():
             if leave:
                 spare_stats[leave] = spare_stats.get(leave, 0) + 1
 
+    # Quick score list with category
+    quick_scores_list = [{"id": r[0], "date": r[1], "score": r[2], "category": r[3] or "practice"} for r in quick_rows]
+    quick_count = len(quick_rows)
+
     return render_template(
         'stats.html',
         username=user,
@@ -321,7 +418,9 @@ def stats():
         count=row[2],
         history=rows,
         spare_stats=spare_stats,
-        spare_probs=spare_probs   # NEW: pass conversion rates to template
+        spare_probs=spare_probs,
+        quick_scores=quick_scores_list,
+        quick_count=quick_count
     )
 
 
